@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "author": "Preeti kabadagi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "board1", "top": 100, "left": 50, "attrs": {} },
+    { "type": "wokwi-membrane-keypad", "id": "keypad1", "top": 100, "left": 350, "attrs": {} },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -118.4,
+      "left": 197.6,
+      "attrs": { "pins": "i2c" }
+    },
+    { "type": "wokwi-servo", "id": "servo1", "top": 350, "left": 350, "attrs": {} },
+    { "type": "wokwi-buzzer", "id": "buzzer1", "top": 350, "left": 150, "attrs": {} }
+  ],
+  "connections": [
+    [ "keypad1:R1", "board1:9", "red", [] ],
+    [ "keypad1:R2", "board1:8", "red", [] ],
+    [ "keypad1:R3", "board1:7", "red", [] ],
+    [ "keypad1:R4", "board1:6", "red", [] ],
+    [ "keypad1:C1", "board1:5", "red", [] ],
+    [ "keypad1:C2", "board1:4", "red", [] ],
+    [ "keypad1:C3", "board1:3", "red", [] ],
+    [ "keypad1:C4", "board1:2", "red", [] ],
+    [ "lcd1:GND", "board1:GND.1", "black", [] ],
+    [ "lcd1:VCC", "board1:5V", "red", [] ],
+    [ "lcd1:SDA", "board1:A4", "blue", [] ],
+    [ "lcd1:SCL", "board1:A5", "yellow", [] ],
+    [ "servo1:GND", "board1:GND.2", "black", [] ],
+    [ "servo1:VCC", "board1:5V", "red", [] ],
+    [ "servo1:PWM", "board1:10", "orange", [] ],
+    [ "buzzer1:1", "board1:12", "orange", [] ],
+    [ "buzzer1:2", "board1:GND.3", "black", [] ]
+  ],
+  "dependencies": {}
+}
