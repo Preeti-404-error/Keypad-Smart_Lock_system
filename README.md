@@ -6,7 +6,7 @@ A smart door lock system using Arduino UNO, 4x4 Keypad, 16x2 LCD (I2C), Servo Mo
 User enters a 4-digit PIN on keypad. If PIN is correct, servo unlocks the door. If wrong, buzzer alerts.
 
 ## ▶️ Live Simulation (Wokwi)
-👉 [Click here to run in Wokwi](https://wokwi.com/projects/482640737921414145)
+👉 [Click here to run in Wokwi](https://wokwi.com/projects/482648592059840513)
 
 ## 🛠️ Components Used
 - Arduino UNO
