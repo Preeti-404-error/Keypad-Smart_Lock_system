@@ -9,10 +9,6 @@ An IoT-based Smart Lock System built on **Arduino + Wokwi** with secure hashed P
 
 ---
 
-## 🎥 Demo Video
-
-🎬 **[Click Here to Watch Demo Video](https://github.com/Preeti-404-error/Keypad-Smart_Lock_system/blob/main/Week4_Demo_Preeti.mp4)**
-
 > ▶️ Live Wokwi simulation in the video!
 > ✅ **Test Result in Video:** Passed: 24 | Failed: 0
 
@@ -100,4 +96,4 @@ Arduino | C++ | EEPROM | Salted Hash (FNV-1a) | LCD I2C | Keypad | Servo | Watch
 
 - `sketch.ino` — Main Arduino code (PIN hash, lockout, servo, LCD, self-test)
 - `diagram.json` — Wokwi circuit diagram / wiring
-- `Week4_Demo_Preeti.mp
+
