@@ -71,6 +71,19 @@ Upgraded Smart Lock system with advanced security features using Arduino Uno, 4x
 - 3 Wrong PINs tested - System locked 30 seconds
 - PIN Change tested - New PIN saved in EEPROM and worked after reset
 - Master Reset tested - PIN reset to 1234
+## Screenshots
+
+### Wrong PIN
+![Wrong PIN](Wrong%20PIN.png)
+
+### Right PIN - Door Open
+![Right PIN](Right%20PIN.png)
+
+### Locked for 30 sec
+![Locked 30 sec](Locked%2030%20sec.png)
+
+## Waveform
+![Waveform](waveform.png)
 
 ## Author
-Preeti - Microsoft Student Ambassador | ECE Student
+Preeti Kabadagi
