@@ -3,7 +3,7 @@
 An IoT-based Smart Lock System built on **Arduino + Wokwi** with secure hashed PIN storage, smart lockout, and auto-relock.
 
 🔗 **Live Demo (Wokwi):** https://wokwi.com/projects/483043415023575041
-👩‍💻 **Author:** Preeti Kabadagi
+
 🎓 **Electronics & Communication Student, DRAIT**
 🎓 **Microsoft Learn Student Ambassador**
 
