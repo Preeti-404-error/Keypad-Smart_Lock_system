@@ -4,7 +4,7 @@
 #include <EEPROM.h>
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
-Servo door;
+Servo doorServo;
 
 const byte ROWS = 4;
 const byte COLS = 4;
@@ -14,244 +14,131 @@ char keys[ROWS][COLS] = {
   {'7','8','9','C'},
   {'*','0','#','D'}
 };
-byte rp[ROWS] = {9, 8, 7, 6};
-byte cp[COLS] = {5, 4, 3, 2};
-Keypad kp = Keypad(
+byte rowPins[ROWS] = {9, 8, 7, 6};
+byte colPins[COLS] = {5, 4, 3, 2};
+Keypad keypad = Keypad(
   makeKeymap(keys),
-  rp,
-  cp,
+  rowPins,
+  colPins,
   ROWS,
   COLS
 );
 
-int SV = 10;
-int BZ = 11;
-int GL = 12;
-int RL = 13;
-int EA = 0;
-int PL = 4;
+const int SERVO_PIN = 10;
+const int BUZZER = 11;
+const int GREEN_LED = 12;
+const int RED_LED = 13;
+const int EEPROM_ADDR = 0;
+const int PIN_LENGTH = 4;
 
-String inp = "";
-String pin = "1234";
-int wrong = 0;
-bool lock = false;
-unsigned long ls = 0;
-unsigned long ut = 0;
-bool open = false;
-bool chg = false;
-bool old = false;
-
-void save(String p);
-void welcome();
-void beep(int ms);
-void wbeep();
-void check();
-void unlock();
-void lockD();
+String inputPIN = "";
+String storedPIN = "1234";
+int wrongAttempts = 0;
+bool isLockedOut = false;
+unsigned long lockoutStart = 0;
+unsigned long unlockTime = 0;
+bool doorOpen = false;
+bool changingPIN = false;
+bool enteringOldPIN = false;
 
 void setup() {
   Serial.begin(9600);
   lcd.init();
   lcd.backlight();
-  door.attach(SV);
-  door.write(0);
-  pinMode(BZ, OUTPUT);
-  pinMode(GL, OUTPUT);
-  pinMode(RL, OUTPUT);
-  String ep = "";
-  for (int i = 0; i < PL; i++) {
-    char c = EEPROM.read(EA + i);
+  doorServo.attach(SERVO_PIN);
+  doorServo.write(0);
+  pinMode(BUZZER, OUTPUT);
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  String eepromPIN = "";
+  for (int i = 0; i < PIN_LENGTH; i++) {
+    char c = EEPROM.read(EEPROM_ADDR + i);
     if (c >= '0' && c <= '9') {
-      ep += c;
+      eepromPIN += c;
     }
   }
-  if (ep.length() == PL) {
-    pin = ep;
+  if (eepromPIN.length() == PIN_LENGTH) {
+    storedPIN = eepromPIN;
   } else {
-    save(pin);
+    savePINToEEPROM(storedPIN);
   }
-  digitalWrite(RL, HIGH);
-  welcome();
+  digitalWrite(RED_LED, HIGH);
+  showWelcome();
 }
 
 void loop() {
-  if (lock) {
+  if (isLockedOut) {
     unsigned long rem = 30;
-    rem = rem - (millis() - ls) / 1000;
+    rem = rem - (millis() - lockoutStart) / 1000;
     lcd.setCursor(0, 0);
     lcd.print("LOCKED! Wait:  ");
     lcd.setCursor(0, 1);
     lcd.print("Time: ");
     lcd.print(rem);
     lcd.print(" sec   ");
-    if (millis() - ls >= 30000) {
-      lock = false;
-      wrong = 0;
-      welcome();
+    if (millis() - lockoutStart >= 30000) {
+      isLockedOut = false;
+      wrongAttempts = 0;
+      showWelcome();
     }
     return;
   }
-  if (open) {
-    if (millis() - ut > 5000) {
-      lockD();
+  if (doorOpen) {
+    if (millis() - unlockTime > 5000) {
+      lockDoor();
     }
   }
-  char k = kp.getKey();
-  if (k) {
+  char key = keypad.getKey();
+  if (key) {
     beep(50);
-    if (k == 'D') {
-      pin = "1234";
-      save(pin);
+    if (key == 'D') {
+      storedPIN = "1234";
+      savePINToEEPROM(storedPIN);
       lcd.clear();
       lcd.print("PIN Reset to");
       lcd.setCursor(0, 1);
       lcd.print("1234");
       delay(1500);
-      welcome();
+      showWelcome();
       return;
     }
-    if (k == 'A') {
-      if (!chg) {
-        chg = true;
-        old = true;
-        inp = "";
+    if (key == 'A') {
+      if (!changingPIN) {
+        changingPIN = true;
+        enteringOldPIN = true;
+        inputPIN = "";
         lcd.clear();
         lcd.print("Enter OLD PIN:");
       }
       return;
     }
-    if (k == '#') {
-      check();
+    if (key == '#') {
+      checkPIN();
       return;
     }
-    if (k == '*') {
-      inp = "";
+    if (key == '*') {
+      inputPIN = "";
       lcd.setCursor(0, 1);
       lcd.print("                ");
       return;
     }
-    if (k >= '0' && k <= '9') {
-      if (inp.length() < PL) {
-        inp += k;
-        lcd.setCursor(inp.length() - 1, 1);
+    if (key >= '0' && key <= '9') {
+      if (inputPIN.length() < PIN_LENGTH) {
+        inputPIN += key;
+        lcd.setCursor(inputPIN.length() - 1, 1);
         lcd.print("*");
       }
     }
   }
 }
 
-void check() {
-  if (inp.length() != PL) {
+void checkPIN() {
+  if (inputPIN.length() != PIN_LENGTH) {
     lcd.clear();
     lcd.print("Enter 4 digits!");
     delay(1000);
-    welcome();
-    inp = "";
+    showWelcome();
+    inputPIN = "";
     return;
   }
-  if (chg) {
-    if (old) {
-      if (inp == pin) {
-        old = false;
-        inp = "";
-        lcd.clear();
-        lcd.print("Enter NEW PIN:");
-      } else {
-        lcd.clear();
-        lcd.print("Wrong OLD PIN!");
-        wbeep();
-        delay(1200);
-        chg = false;
-        welcome();
-      }
-    } else {
-      pin = inp;
-      save(pin);
-      lcd.clear();
-      lcd.print("PIN Changed!");
-      lcd.setCursor(0, 1);
-      lcd.print("Saved in EEPROM");
-      delay(1500);
-      chg = false;
-      welcome();
-    }
-    inp = "";
-    return;
-  }
-  if (inp == pin) {
-    unlock();
-  } else {
-    wrong++;
-    lcd.clear();
-    lcd.print("Wrong PIN!");
-    lcd.setCursor(0, 1);
-    lcd.print("Attempts: ");
-    lcd.print(wrong);
-    lcd.print("/3");
-    wbeep();
-    delay(1200);
-    if (wrong >= 3) {
-      lock = true;
-      ls = millis();
-      lcd.clear();
-      lcd.print("Too Many Wrong!");
-      lcd.setCursor(0, 1);
-      lcd.print("Locked 30 sec");
-      beep(300);
-      delay(200);
-      beep(300);
-      delay(200);
-      beep(300);
-    } else {
-      welcome();
-    }
-  }
-  inp = "";
-}
-
-void unlock() {
-  open = true;
-  ut = millis();
-  wrong = 0;
-  door.write(90);
-  digitalWrite(GL, HIGH);
-  digitalWrite(RL, LOW);
-  lcd.clear();
-  lcd.print("Access Granted");
-  lcd.setCursor(0, 1);
-  lcd.print("Door Open 5 sec");
-  beep(200);
-}
-
-void lockD() {
-  open = false;
-  door.write(0);
-  digitalWrite(GL, LOW);
-  digitalWrite(RL, HIGH);
-  welcome();
-}
-
-void save(String p) {
-  for (int i = 0; i < PL; i++) {
-    EEPROM.write(EA + i, p[i]);
-  }
-}
-
-void welcome() {
-  lcd.clear();
-  lcd.print("Enter PIN:");
-  lcd.setCursor(0, 1);
-  lcd.print("A=Change D=Reset");
-}
-
-void beep(int ms) {
-  tone(BZ, 1000);
-  delay(ms);
-  noTone(BZ);
-}
-
-void wbeep() {
-  beep(150);
-  delay(100);
-  beep(150);
-}
+  if
