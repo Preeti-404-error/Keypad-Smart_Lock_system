@@ -31,8 +31,6 @@ Default PIN: 1234
 - Servo PWM to D10, V+ to 5V, GND to GND
 - Buzzer + to D12, - to GND
 
-## Waveform
-![Waveform](waveform.png)
 
 ## Video Demo
 https://youtu.be/iiXv318lWeI
