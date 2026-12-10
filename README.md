@@ -45,4 +45,4 @@ Keypad-Based-Door-Lock-System/
 
 ## 👩‍💻 Author
 
-Preeti-404-error
+Preeti Kabadagi
